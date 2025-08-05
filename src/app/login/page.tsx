@@ -2,20 +2,53 @@
 import Link from "next/link";
 import React from "react";
 import { useRouter } from "next/navigation";
-import { axios } from "axios";
+import  axios  from "axios";
+import toast from "react-hot-toast";
+import { set } from "mongoose";
 
 export default function LoginPage() {
+
+  const router = useRouter();
+
   const [user, setUser] = React.useState({
     email: "",
     password: "",
  
   });
 
-  const onLogin = async () => {};
+  const [loading, setLoading] = React.useState(false);
+
+  const [buttonDisabled, setButtonDisabled] = React.useState(false);
+
+  React.useEffect(() => {
+    if (user.email.length > 0 && user.password.length > 0) {
+      setButtonDisabled(false);
+    } else {
+      setButtonDisabled(true);
+    }
+  }, [user]);
+
+
+  const onLogin = async () => {
+    try {
+      
+      setLoading(true);
+      const response = await axios.post("/api/users/login", user);
+      console.log("login response", response.data);
+      toast.success("Login successful");
+      router.push("/profile");
+
+    } catch (error: any) {
+      console.log("error in login", error.message);
+      toast.error("Something went wrong");
+    }finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-2">
-      <h1>login</h1>
+      <h1>{loading ? "Loading..." : "Login"}</h1>
       <hr />
      
       <label htmlFor="email" className="font-bold mb-2">
@@ -44,7 +77,7 @@ export default function LoginPage() {
         onClick={onLogin}
         className="bg-blue-500 text-white px-4 py-2 rounded focus:border-gray-700 hover:bg-blue-600 transition-colors duration-300"
       >
-        login
+        {buttonDisabled ? "no login" : "login"}
       </button>
 
       <Link href="/signup" className="text-blue-500 hover:underline mt-4">
